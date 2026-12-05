@@ -54,9 +54,6 @@ class SearchActivity : AppCompatActivity() {
     private  var lastQuery:String =""
     var editTextInfo:String?=""
 
-
-
-
     companion object{
         const val EDIT_TEXT_INFO="EDIT_TEXT_INFO"
         private const val SEARCH_DEBOUNCE_DELAY = 2000L
