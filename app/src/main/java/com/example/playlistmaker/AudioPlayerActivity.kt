@@ -1,10 +1,9 @@
 package com.example.playlistmaker
 
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
 import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -25,6 +24,7 @@ val COLLECTION_NAME = "collectionName"
 val RELEASE_DATE = "releaseDate"
 val PRIMARY_GENRE_NAME = "primaryGenreName"
 val COUNTRY = "country"
+val PREVIEW_URL = "previewUrl"
 class AudioPlayerActivity: AppCompatActivity() {
 
     var fPause = false
@@ -32,6 +32,56 @@ class AudioPlayerActivity: AppCompatActivity() {
 
     var fLike = false
         private set
+
+    private lateinit var track: Track
+    private lateinit var pauseResumeButton: ImageButton
+
+    private var mediaPlayer = MediaPlayer()
+    companion object {
+        private const val STATE_DEFAULT = 0
+        private const val STATE_PREPARED = 1
+        private const val STATE_PLAYING = 2
+        private const val STATE_PAUSED = 3
+    }
+    private var playerState = STATE_DEFAULT
+    private fun preparePlayer(){
+        val previewUrl = track.previewUrl
+
+        if (previewUrl.isNullOrBlank()) {
+            pauseResumeButton.isEnabled = false
+            return
+        }
+
+        mediaPlayer.setDataSource(previewUrl)
+        mediaPlayer.setOnPreparedListener {
+            pauseResumeButton.isEnabled = true
+            playerState = STATE_PREPARED
+        }
+        mediaPlayer.setOnCompletionListener {
+            playerState = STATE_PREPARED
+        }
+        mediaPlayer.prepareAsync()
+    }
+    private fun startPlayer() {
+        mediaPlayer.start()
+        pauseResumeButton.setImageResource(R.drawable.ic_resumebutton_100)
+        playerState = STATE_PLAYING
+    }
+    private fun pausePlayer() {
+        mediaPlayer.pause()
+        pauseResumeButton.setImageResource(R.drawable.ic_pausebutton_100)
+        playerState = STATE_PAUSED
+    }
+    private fun playbackControl() {
+        when(playerState) {
+            STATE_PLAYING -> {
+                pausePlayer()
+            }
+            STATE_PREPARED, STATE_PAUSED -> {
+                startPlayer()
+            }
+        }
+    }
 
     private val dateFormat by lazy { SimpleDateFormat("mm:ss", Locale.getDefault()) }
 
@@ -50,7 +100,7 @@ class AudioPlayerActivity: AppCompatActivity() {
             finish()
         }
 
-        val track = intent.getParcelableExtra<Track>("track")
+        track = intent.getParcelableExtra<Track>("track")!!
 
         Glide.with(this).load(track?.artworkUrl100?.replaceAfterLast('/',"512x512bb.jpg")
         ).placeholder(R.drawable.album_placeholder).into(findViewById<ShapeableImageView>(R.id.artwork))
@@ -79,13 +129,9 @@ class AudioPlayerActivity: AppCompatActivity() {
 
         findViewById<TextView>(R.id.countryValue).setText(track?.country)
 
-        val pauseResumeButton = findViewById<ImageButton>(R.id.pauseResumeButton)
+        pauseResumeButton = findViewById<ImageButton>(R.id.pauseResumeButton)
         pauseResumeButton.setOnClickListener {
-            if(fPause)
-                pauseResumeButton.setImageResource(R.drawable.ic_pausebutton_100)
-            else
-                pauseResumeButton.setImageResource(R.drawable.ic_resumebutton_100)
-            fPause=!fPause
+            playbackControl()
         }
 
         val likeButton = findViewById<ImageButton>(R.id.likeButton)
@@ -96,6 +142,6 @@ class AudioPlayerActivity: AppCompatActivity() {
                 likeButton.setImageResource(R.drawable.ic_likebutton_51)
             fLike=!fLike
         }
-
+        preparePlayer()
     }
 }

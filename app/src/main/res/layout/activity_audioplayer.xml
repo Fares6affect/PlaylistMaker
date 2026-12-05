@@ -154,6 +154,7 @@
             android:layout_height="wrap_content"
             android:src="@drawable/ic_nonlike_button_51"
             android:background="@android:color/transparent"
+            android:saveEnabled="false"
             app:layout_constraintStart_toEndOf="@+id/pauseResumeButton"
             app:layout_constraintEnd_toEndOf="@id/rightTopBorder"
             app:layout_constraintTop_toTopOf="@id/pauseResumeButton"

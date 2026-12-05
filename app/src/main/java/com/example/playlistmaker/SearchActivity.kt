@@ -24,8 +24,12 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import android.content.res.Configuration
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.gson.Gson
 
@@ -49,6 +53,32 @@ class SearchActivity : AppCompatActivity() {
     private lateinit var editTextLine: EditText
     private  var lastQuery:String =""
     var editTextInfo:String?=""
+
+
+
+
+    companion object{
+        const val EDIT_TEXT_INFO="EDIT_TEXT_INFO"
+        private const val SEARCH_DEBOUNCE_DELAY = 2000L
+        private const val CLICK_DEBOUNCE_DELAY = 1000L
+    }
+
+    private val handler = Handler(Looper.getMainLooper());
+    private val searchRunnable = Runnable { searchData(editTextLine.text.toString().trim()) }
+    private fun searchDebounce() {
+        handler.removeCallbacks(searchRunnable)
+        handler.postDelayed(searchRunnable, SEARCH_DEBOUNCE_DELAY)
+    }
+    private lateinit var progressBar: ProgressBar
+    private var isClickAllowed = true
+    private fun clickDebounce() : Boolean {
+        val current = isClickAllowed
+        if (isClickAllowed) {
+            isClickAllowed = false
+            handler.postDelayed({ isClickAllowed = true }, CLICK_DEBOUNCE_DELAY)
+        }
+        return current
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,7 +109,9 @@ class SearchActivity : AppCompatActivity() {
 
         val historyList = findViewById<RecyclerView>(R.id.historyList)
         historyList.layoutManager = LinearLayoutManager(this)
-        historyAdapter = TrackAdapter(searchHistory.read().toList(),{track ->
+        historyAdapter = TrackAdapter(searchHistory.read().toList(),
+            ::clickDebounce,
+            {track ->
             searchHistory.add(track)
             historyAdapter.setTracks(searchHistory.read().toList())
             updateHistoryBlockVis()
@@ -93,6 +125,7 @@ class SearchActivity : AppCompatActivity() {
                 editTextInfo = s?.toString()?:""
                 clearButton.visibility = clearButtonVisibility(s)
                 updateHistoryBlockVis()
+                searchDebounce()
             }
             override fun afterTextChanged(s: Editable?) {
             }
@@ -105,6 +138,7 @@ class SearchActivity : AppCompatActivity() {
             val editTextLine = findViewById<EditText>(R.id.EditTextLine)
             val inputMethodManager = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
             inputMethodManager?.hideSoftInputFromWindow(editTextLine.windowToken, 0)
+            progressBar.visibility = View.GONE
             recycler.visibility = View.GONE
             placeholderEmpty.visibility = View.GONE
             placeholderError.visibility = View.GONE
@@ -137,6 +171,8 @@ class SearchActivity : AppCompatActivity() {
         editTextLine.setOnFocusChangeListener { view, hasFocus ->
             updateHistoryBlockVis()
         }
+
+        progressBar = findViewById<ProgressBar>(R.id.progressBar)
     }
     private fun clearButtonVisibility(s: CharSequence?): Int {
         return if (s.isNullOrEmpty()) {
@@ -151,39 +187,43 @@ class SearchActivity : AppCompatActivity() {
         outState.putString(EDIT_TEXT_INFO,editTextInfo)
     }
 
-    companion object{
-        const val EDIT_TEXT_INFO="EDIT_TEXT_INFO"
-    }
-
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
         super.onRestoreInstanceState(savedInstanceState)
         editTextInfo = savedInstanceState.getString(EDIT_TEXT_INFO)
     }
 
     fun searchData(query: String){
-        if(query.isNotEmpty())
-            iTunesService.search(query).enqueue(object : Callback<TrackResponse>{
+        if(query.isNotEmpty()) {
+            progressBar.visibility=View.VISIBLE
+            recycler.visibility = View.GONE
+            placeholderEmpty.visibility = View.GONE
+            placeholderError.visibility = View.GONE
+            iTunesService.search(query).enqueue(object : Callback<TrackResponse> {
                 override fun onResponse(
                     call: Call<TrackResponse?>,
                     response: Response<TrackResponse?>
                 ) {
-                    if(response.isSuccessful)
-                        if(response.body()?.results?.isNotEmpty()==true){
-                            searchAdapter = TrackAdapter(response.body()?.results?:emptyList(),{track ->
-                                searchHistory.add(track)
-                                historyAdapter.setTracks(searchHistory.read().toList())
-                                searchAdapter.notifyDataSetChanged()
-                            })
+                    progressBar.visibility = View.GONE
+                    if (response.isSuccessful)
+                        if (response.body()?.results?.isNotEmpty() == true) {
+                            searchAdapter =
+                                TrackAdapter(response.body()?.results ?: emptyList(),
+                                    ::clickDebounce,
+                                    { track ->
+                                    searchHistory.add(track)
+                                    historyAdapter.setTracks(searchHistory.read().toList())
+                                    searchAdapter.notifyDataSetChanged()
+                                })
                             recycler.adapter = searchAdapter
                             recycler.visibility = View.VISIBLE
                             placeholderEmpty.visibility = View.GONE
                             placeholderError.visibility = View.GONE
-                        }else{
+                        } else {
                             recycler.visibility = View.GONE
                             placeholderEmpty.visibility = View.VISIBLE
                             placeholderError.visibility = View.GONE
                         }
-                    else{
+                    else {
                         recycler.visibility = View.GONE
                         placeholderEmpty.visibility = View.GONE
                         placeholderError.visibility = View.VISIBLE
@@ -197,6 +237,7 @@ class SearchActivity : AppCompatActivity() {
                 }
             }
             )
+        }
     }
     fun updateHistoryBlockVis(){
         historyBlock.visibility = if(editTextLine.hasFocus()
