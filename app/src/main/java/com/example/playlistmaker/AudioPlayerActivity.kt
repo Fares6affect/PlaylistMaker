@@ -60,9 +60,6 @@ class AudioPlayerActivity: AppCompatActivity() {
         }
         try {
             mediaPlayer.setDataSource(previewUrl)
-        }catch(e: Exception){
-            pauseResumeButton.isEnabled=false
-        }
         mediaPlayer.setOnPreparedListener {
             pauseResumeButton.isEnabled = true
             playerState = STATE_PREPARED
@@ -73,6 +70,9 @@ class AudioPlayerActivity: AppCompatActivity() {
             time.setText(dateFormat.format(0L))
         }
         mediaPlayer.prepareAsync()
+        }catch(e: Exception){
+            pauseResumeButton.isEnabled=false
+        }
     }
     private val timeRunnable = object : Runnable {
         override fun run() {
