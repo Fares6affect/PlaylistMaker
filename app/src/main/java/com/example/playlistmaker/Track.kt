@@ -1,7 +1,9 @@
 package com.example.playlistmaker
 
-import com.google.gson.annotations.SerializedName
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
 
+@Parcelize
 data class Track(
     val trackName:String?,
     val artistName: String?,
@@ -11,5 +13,6 @@ data class Track(
     val collectionName: String?,
     val releaseDate: String?,
     val primaryGenreName: String?,
-    val country: String?
-)
+    val country: String?,
+    val previewUrl:String?
+): Parcelable
