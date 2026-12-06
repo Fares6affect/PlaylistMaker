@@ -58,8 +58,11 @@ class AudioPlayerActivity: AppCompatActivity() {
             pauseResumeButton.isEnabled = false
             return
         }
-
-        mediaPlayer.setDataSource(previewUrl)
+        try {
+            mediaPlayer.setDataSource(previewUrl)
+        }catch(e: Exception){
+            pauseResumeButton.isEnabled=false
+        }
         mediaPlayer.setOnPreparedListener {
             pauseResumeButton.isEnabled = true
             playerState = STATE_PREPARED
@@ -178,6 +181,7 @@ class AudioPlayerActivity: AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 stopPlayer()
+                finish()
             }
         })
     }

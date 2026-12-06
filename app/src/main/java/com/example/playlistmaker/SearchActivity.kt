@@ -228,6 +228,7 @@ class SearchActivity : AppCompatActivity() {
                 }
 
                 override fun onFailure(call: Call<TrackResponse?>, t: Throwable) {
+                    progressBar.visibility = View.GONE
                     recycler.visibility = View.GONE
                     placeholderEmpty.visibility = View.GONE
                     placeholderError.visibility = View.VISIBLE
@@ -240,5 +241,10 @@ class SearchActivity : AppCompatActivity() {
         historyBlock.visibility = if(editTextLine.hasFocus()
             && editTextLine.text?.isEmpty()==true
             && searchHistory.read().isNotEmpty()) View.VISIBLE else View.GONE
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        handler.removeCallbacks(searchRunnable)
     }
 }
