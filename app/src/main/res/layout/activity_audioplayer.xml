@@ -140,7 +140,7 @@
             android:id="@+id/pauseResumeButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:src="@drawable/ic_pausebutton_100"
+            android:src="@drawable/ic_resumebutton_100"
             android:background="@android:color/transparent"
             app:layout_constraintTop_toBottomOf="@+id/artistName"
             app:layout_constraintStart_toEndOf="@id/playlistButton"
