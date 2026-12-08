@@ -21,21 +21,16 @@ import android.os.Looper
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import com.example.playlistmaker.data.SearchHistory
-import com.example.playlistmaker.domain.Creator
+import com.example.playlistmaker.domain.api.HistoryInteractor
 import com.example.playlistmaker.domain.api.TrackInteractor
 import com.example.playlistmaker.domain.models.Track
 import com.example.playlistmaker.ui.search.TrackAdapter
 
-
-val PLAYLIST_MAKER_HISTORY = "playlist_maker_history"
-val HISTORY_SEARCH = "history_search"
 class SearchActivity : AppCompatActivity(), TrackInteractor.TrackComsumer {
     private lateinit var recycler: RecyclerView
 
     private lateinit var placeholderError: LinearLayout
     private lateinit var placeholderEmpty: LinearLayout
-    private lateinit var searchHistory: SearchHistory
     private lateinit var trackAdapter: TrackAdapter
     private lateinit var searchAdapter: TrackAdapter
     private lateinit var historyBlock: LinearLayout
@@ -50,6 +45,8 @@ class SearchActivity : AppCompatActivity(), TrackInteractor.TrackComsumer {
     }
 
     private val trackInteractor = Creator.provideTrackInteractor()
+    private lateinit var  historyInteractor: HistoryInteractor
+
     private val handler = Handler(Looper.getMainLooper());
     private val searchRunnable = Runnable {
         val expression = editTextLine.text.toString().trim()
@@ -86,8 +83,7 @@ class SearchActivity : AppCompatActivity(), TrackInteractor.TrackComsumer {
             finish()
         }
 
-        val sharedPrefHistory = getSharedPreferences(PLAYLIST_MAKER_HISTORY,MODE_PRIVATE)
-        searchHistory = SearchHistory(sharedPrefHistory)
+        historyInteractor = Creator.provideHistoryInteractor(this)
 
         placeholderError = findViewById<LinearLayout>(R.id.placeholderError)
         placeholderEmpty = findViewById<LinearLayout>(R.id.placeholderEmpty)
@@ -100,11 +96,12 @@ class SearchActivity : AppCompatActivity(), TrackInteractor.TrackComsumer {
 
         val historyList = findViewById<RecyclerView>(R.id.historyList)
         historyList.layoutManager = LinearLayoutManager(this)
-        trackAdapter = TrackAdapter(searchHistory.read().toList(),
+        trackAdapter = TrackAdapter(
+            historyInteractor.getHistory(),
             ::clickDebounce,
             {track ->
-            searchHistory.add(track)
-            trackAdapter.setTracks(searchHistory.read().toList())
+            historyInteractor.addTrack(track)
+            trackAdapter.setTracks(historyInteractor.getHistory())
             updateHistoryBlockVis()
         })
         historyList.adapter = trackAdapter
@@ -154,7 +151,7 @@ class SearchActivity : AppCompatActivity(), TrackInteractor.TrackComsumer {
 
         val searchClearButton = findViewById<Button>(R.id.searchClearButton)
         searchClearButton.setOnClickListener {
-            searchHistory.clear()
+            historyInteractor.clearHistory()
             trackAdapter.setTracks(emptyList())
             updateHistoryBlockVis()
         }
@@ -192,8 +189,8 @@ class SearchActivity : AppCompatActivity(), TrackInteractor.TrackComsumer {
                         foundTracks,
                         ::clickDebounce,
                         { track ->
-                            searchHistory.add(track)
-                            trackAdapter.setTracks(searchHistory.read().toList())
+                            historyInteractor.addTrack(track)
+                            trackAdapter.setTracks(historyInteractor.getHistory())
                             searchAdapter.notifyDataSetChanged()
                         })
                 recycler.adapter = searchAdapter
@@ -231,7 +228,7 @@ class SearchActivity : AppCompatActivity(), TrackInteractor.TrackComsumer {
     fun updateHistoryBlockVis(){
         historyBlock.visibility = if(editTextLine.hasFocus()
             && editTextLine.text?.isEmpty()==true
-            && searchHistory.read().isNotEmpty()) View.VISIBLE else View.GONE
+            && historyInteractor.getHistory().isNotEmpty()) View.VISIBLE else View.GONE
     }
 
     override fun onDestroy() {

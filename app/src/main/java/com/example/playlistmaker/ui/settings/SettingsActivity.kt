@@ -7,7 +7,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.playlistmaker.domain.Creator
 import com.example.playlistmaker.domain.api.SettingInteractor
 import com.example.playlistmaker.ui.settings.SettingNavigation
 import com.google.android.material.appbar.MaterialToolbar
