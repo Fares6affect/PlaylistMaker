@@ -91,7 +91,7 @@ class PlayerViewModel(
 
     private fun startTimerUpdate() {
         progressTimeLiveData.postValue(SimpleDateFormat("mm:ss", Locale.getDefault()).format(mediaPlayer.currentPosition))
-        handler.postDelayed(timerRunnable, 200)
+        handler.postDelayed(timerRunnable, UPDATE_TIME_DEBOUNCE_DELAY)
     }
 
     private fun pauseTimer() {
@@ -104,18 +104,19 @@ class PlayerViewModel(
     }
 
     fun onPause() {
-        pausePlayer()
+        if(playerStateLiveData.value == STATE_PLAYING)
+            pausePlayer()
     }
 
     private fun createPlayerScreenState(): PlayerScreenState{
         return PlayerScreenState(
-            trackName = track?.trackName,
-            artistName = track?.artistName,
+            trackName = track.trackName,
+            artistName = track.artistName,
             trackTimeMillis = track.trackTimeMillis,
-            artworkUrl100 = track?.artworkUrl100?.replaceAfterLast('/',"512x512bb.jpg"),
-            collectionName = track?.collectionName.orEmpty(),
-            releaseDate = track?.releaseDate.orEmpty(),
-            primaryGenreName = track?.primaryGenreName,
+            artworkUrl100 = track.artworkUrl100?.replaceAfterLast('/',"512x512bb.jpg"),
+            collectionName = track.collectionName.orEmpty(),
+            releaseDate = track.releaseDate.orEmpty(),
+            primaryGenreName = track.primaryGenreName,
             country = track.country.orEmpty()
         )
     }
