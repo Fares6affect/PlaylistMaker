@@ -16,22 +16,11 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.playlistmaker.player.presentation.PlayerViewModel
 import com.example.playlistmaker.search.domain.models.Track
 
-val TRACK_NAME = "trackName"
-val ARTIST_NAME = "artistName"
-val TRACK_TIME_MILLIS = "trackTimeMillis"
-val ARTWORK_URL = "artworkUrl100"
-val COLLECTION_NAME = "collectionName"
-val RELEASE_DATE = "releaseDate"
-val PRIMARY_GENRE_NAME = "primaryGenreName"
-val COUNTRY = "country"
-val PREVIEW_URL = "previewUrl"
 class AudioPlayerActivity: AppCompatActivity() {
     var fLike = false
         private set
 
     private lateinit var viewModel: PlayerViewModel
-
-    private lateinit var track: Track
     private lateinit var playButton: ImageButton
     private lateinit var timerTextView: TextView
 
