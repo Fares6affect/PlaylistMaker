@@ -2,7 +2,7 @@ package com.example.playlistmaker.data.network
 
 import com.example.playlistmaker.data.SearchHistory
 import com.example.playlistmaker.domain.api.HistoryRepository
-import com.example.playlistmaker.domain.models.Track
+import com.example.playlistmaker.search.domain.models.Track
 
 class HistoryRepositoryImpl(
     private val searchHistory: SearchHistory
