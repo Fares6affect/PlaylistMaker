@@ -16,7 +16,6 @@ class TrackViewHolder(itemView: View): RecyclerView.ViewHolder(itemView) {
     private val author: TextView
     private val time: TextView
 
-    private val dateFormat by lazy { SimpleDateFormat("mm:ss", Locale.getDefault()) }
 
     init{
         artworkView = itemView.findViewById(R.id.artwork)
@@ -29,6 +28,6 @@ class TrackViewHolder(itemView: View): RecyclerView.ViewHolder(itemView) {
         Glide.with(itemView).load(track.artworkUrl100?:"").placeholder(R.drawable.ic_artwork_45).into(artworkView)
         title.text=track.trackName?:"title"
         author.text=track.artistName?:"author"
-        time.text= dateFormat.format(track.trackTimeMillis?:0L)
+        time.text=track.trackTimeMillis
     }
 }
