@@ -1,8 +1,6 @@
 package com.example.playlistmaker
 
 import android.content.Context
-import android.content.Context.MODE_PRIVATE
-import android.content.SharedPreferences
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -18,36 +16,22 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import com.google.android.material.switchmaterial.SwitchMaterial
-import com.google.gson.Gson
+import com.example.playlistmaker.domain.api.HistoryInteractor
+import com.example.playlistmaker.domain.api.TrackInteractor
+import com.example.playlistmaker.domain.models.Track
+import com.example.playlistmaker.ui.search.TrackAdapter
 
-
-val PLAYLIST_MAKER_HISTORY = "playlist_maker_history"
-val HISTORY_SEARCH = "history_search"
-class SearchActivity : AppCompatActivity() {
-
-    private val iTunesUrl = "https://itunes.apple.com"
-    private val retrofit = Retrofit.Builder().baseUrl(iTunesUrl).addConverterFactory(
-        GsonConverterFactory.create()).build()
-    private val iTunesService = retrofit.create(ITunesApi::class.java)
+class SearchActivity : AppCompatActivity(), TrackInteractor.TrackComsumer {
     private lateinit var recycler: RecyclerView
 
     private lateinit var placeholderError: LinearLayout
     private lateinit var placeholderEmpty: LinearLayout
-    private lateinit var searchHistory: SearchHistory
-    private lateinit var historyAdapter: TrackAdapter
+    private lateinit var trackAdapter: TrackAdapter
     private lateinit var searchAdapter: TrackAdapter
     private lateinit var historyBlock: LinearLayout
     private lateinit var editTextLine: EditText
@@ -60,8 +44,15 @@ class SearchActivity : AppCompatActivity() {
         private const val CLICK_DEBOUNCE_DELAY = 1000L
     }
 
+    private val trackInteractor = Creator.provideTrackInteractor()
+    private lateinit var  historyInteractor: HistoryInteractor
+
     private val handler = Handler(Looper.getMainLooper());
-    private val searchRunnable = Runnable { searchData(editTextLine.text.toString().trim()) }
+    private val searchRunnable = Runnable {
+        val expression = editTextLine.text.toString().trim()
+        if(expression.isNotEmpty())
+            searchData(expression)
+    }
     private fun searchDebounce() {
         handler.removeCallbacks(searchRunnable)
         handler.postDelayed(searchRunnable, SEARCH_DEBOUNCE_DELAY)
@@ -92,8 +83,7 @@ class SearchActivity : AppCompatActivity() {
             finish()
         }
 
-        val sharedPrefHistory = getSharedPreferences(PLAYLIST_MAKER_HISTORY,MODE_PRIVATE)
-        searchHistory = SearchHistory(sharedPrefHistory)
+        historyInteractor = Creator.provideHistoryInteractor(this)
 
         placeholderError = findViewById<LinearLayout>(R.id.placeholderError)
         placeholderEmpty = findViewById<LinearLayout>(R.id.placeholderEmpty)
@@ -106,14 +96,15 @@ class SearchActivity : AppCompatActivity() {
 
         val historyList = findViewById<RecyclerView>(R.id.historyList)
         historyList.layoutManager = LinearLayoutManager(this)
-        historyAdapter = TrackAdapter(searchHistory.read().toList(),
+        trackAdapter = TrackAdapter(
+            historyInteractor.getHistory(),
             ::clickDebounce,
             {track ->
-            searchHistory.add(track)
-            historyAdapter.setTracks(searchHistory.read().toList())
+            historyInteractor.addTrack(track)
+            trackAdapter.setTracks(historyInteractor.getHistory())
             updateHistoryBlockVis()
         })
-        historyList.adapter = historyAdapter
+        historyList.adapter = trackAdapter
 
         val textWatcherOnLineSearch = object : TextWatcher{
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -132,7 +123,6 @@ class SearchActivity : AppCompatActivity() {
 
         clearButton.setOnClickListener {
             editTextLine.setText("")
-            val editTextLine = findViewById<EditText>(R.id.EditTextLine)
             val inputMethodManager = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
             inputMethodManager?.hideSoftInputFromWindow(editTextLine.windowToken, 0)
             progressBar.visibility = View.GONE
@@ -161,8 +151,8 @@ class SearchActivity : AppCompatActivity() {
 
         val searchClearButton = findViewById<Button>(R.id.searchClearButton)
         searchClearButton.setOnClickListener {
-            searchHistory.clear()
-            historyAdapter.setTracks(emptyList())
+            historyInteractor.clearHistory()
+            trackAdapter.setTracks(emptyList())
             updateHistoryBlockVis()
         }
         editTextLine.setOnFocusChangeListener { view, hasFocus ->
@@ -170,6 +160,7 @@ class SearchActivity : AppCompatActivity() {
         }
 
         progressBar = findViewById<ProgressBar>(R.id.progressBar)
+
     }
     private fun clearButtonVisibility(s: CharSequence?): Int {
         return if (s.isNullOrEmpty()) {
@@ -189,58 +180,55 @@ class SearchActivity : AppCompatActivity() {
         editTextInfo = savedInstanceState.getString(EDIT_TEXT_INFO)
     }
 
-    fun searchData(query: String){
-        if(query.isNotEmpty()) {
-            progressBar.visibility=View.VISIBLE
+    override fun consume(foundTracks: List<Track>) {
+        runOnUiThread {
+            progressBar.visibility = View.GONE
+            if (foundTracks.isNotEmpty()) {
+                searchAdapter =
+                    TrackAdapter(
+                        foundTracks,
+                        ::clickDebounce,
+                        { track ->
+                            historyInteractor.addTrack(track)
+                            trackAdapter.setTracks(historyInteractor.getHistory())
+                            searchAdapter.notifyDataSetChanged()
+                        })
+                recycler.adapter = searchAdapter
+                recycler.visibility = View.VISIBLE
+                placeholderEmpty.visibility = View.GONE
+                placeholderError.visibility = View.GONE
+            } else {
+                recycler.visibility = View.GONE
+                placeholderEmpty.visibility = View.VISIBLE
+                placeholderError.visibility = View.GONE
+            }
+        }
+    }
+
+    override fun onError() {
+        runOnUiThread {
+            progressBar.visibility = View.GONE
             recycler.visibility = View.GONE
             placeholderEmpty.visibility = View.GONE
-            placeholderError.visibility = View.GONE
-            iTunesService.search(query).enqueue(object : Callback<TrackResponse> {
-                override fun onResponse(
-                    call: Call<TrackResponse?>,
-                    response: Response<TrackResponse?>
-                ) {
-                    progressBar.visibility = View.GONE
-                    if (response.isSuccessful)
-                        if (response.body()?.results?.isNotEmpty() == true) {
-                            searchAdapter =
-                                TrackAdapter(response.body()?.results ?: emptyList(),
-                                    ::clickDebounce,
-                                    { track ->
-                                    searchHistory.add(track)
-                                    historyAdapter.setTracks(searchHistory.read().toList())
-                                    searchAdapter.notifyDataSetChanged()
-                                })
-                            recycler.adapter = searchAdapter
-                            recycler.visibility = View.VISIBLE
-                            placeholderEmpty.visibility = View.GONE
-                            placeholderError.visibility = View.GONE
-                        } else {
-                            recycler.visibility = View.GONE
-                            placeholderEmpty.visibility = View.VISIBLE
-                            placeholderError.visibility = View.GONE
-                        }
-                    else {
-                        recycler.visibility = View.GONE
-                        placeholderEmpty.visibility = View.GONE
-                        placeholderError.visibility = View.VISIBLE
-                    }
-                }
-
-                override fun onFailure(call: Call<TrackResponse?>, t: Throwable) {
-                    progressBar.visibility = View.GONE
-                    recycler.visibility = View.GONE
-                    placeholderEmpty.visibility = View.GONE
-                    placeholderError.visibility = View.VISIBLE
-                }
-            }
-            )
+            placeholderError.visibility = View.VISIBLE
         }
+    }
+
+    fun searchData(expression: String){
+        if(expression.isEmpty()) return
+        lastQuery = expression
+
+        progressBar.visibility = View.VISIBLE
+        recycler.visibility = View.GONE
+        placeholderEmpty.visibility = View.GONE
+        placeholderError.visibility = View.GONE
+
+        trackInteractor.searchTracks(expression,this)
     }
     fun updateHistoryBlockVis(){
         historyBlock.visibility = if(editTextLine.hasFocus()
             && editTextLine.text?.isEmpty()==true
-            && searchHistory.read().isNotEmpty()) View.VISIBLE else View.GONE
+            && historyInteractor.getHistory().isNotEmpty()) View.VISIBLE else View.GONE
     }
 
     override fun onDestroy() {

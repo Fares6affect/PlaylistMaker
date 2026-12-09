@@ -3,8 +3,6 @@ package com.example.playlistmaker
 import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 
-
-
 class App: Application() {
 
     var darkTheme = false
@@ -12,7 +10,7 @@ class App: Application() {
 
     override fun onCreate() {
         super.onCreate()
-        switchTheme(getSharedPreferences(PLAYLIST_MAKER_PREFERENCES,MODE_PRIVATE).getBoolean(NIGHT_MODE,false))
+        switchTheme(Creator.provideSettingInteractor(this).isNightMode())
     }
 
     fun switchTheme(darkThemeEnabled: Boolean){
