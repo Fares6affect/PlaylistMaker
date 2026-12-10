@@ -1,4 +1,4 @@
-package com.example.playlistmaker
+package com.example.playlistmaker.player.ui
 
 import android.os.Bundle
 import android.view.View
@@ -13,6 +13,7 @@ import com.bumptech.glide.Glide
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.imageview.ShapeableImageView
 import androidx.lifecycle.ViewModelProvider
+import com.example.playlistmaker.R
 import com.example.playlistmaker.player.presentation.PlayerViewModel
 import com.example.playlistmaker.search.domain.models.Track
 

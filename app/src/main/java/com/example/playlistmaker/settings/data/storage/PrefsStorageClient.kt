@@ -1,4 +1,4 @@
-package com.example.playlistmaker.core.data.storage
+package com.example.playlistmaker.settings.data.storage
 
 import android.content.Context
 import android.content.SharedPreferences

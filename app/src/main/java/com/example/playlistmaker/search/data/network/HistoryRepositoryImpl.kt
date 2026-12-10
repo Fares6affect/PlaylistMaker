@@ -1,7 +1,7 @@
-package com.example.playlistmaker.data.network
+package com.example.playlistmaker.search.data.network
 
-import com.example.playlistmaker.data.SearchHistory
-import com.example.playlistmaker.domain.api.HistoryRepository
+import com.example.playlistmaker.search.data.SearchHistory
+import com.example.playlistmaker.search.domain.api.HistoryRepository
 import com.example.playlistmaker.search.domain.models.Track
 
 class HistoryRepositoryImpl(

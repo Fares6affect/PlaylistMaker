@@ -17,6 +17,7 @@ import java.util.Locale
 class PlayerViewModel(
     private val track: Track
 ): ViewModel() {
+    private val dateFormat by lazy { SimpleDateFormat("mm:ss", Locale.getDefault()) }
     companion object {
         const val STATE_DEFAULT = 0
         const val STATE_PREPARED = 1
@@ -90,7 +91,7 @@ class PlayerViewModel(
     }
 
     private fun startTimerUpdate() {
-        progressTimeLiveData.postValue(SimpleDateFormat("mm:ss", Locale.getDefault()).format(mediaPlayer.currentPosition))
+        progressTimeLiveData.postValue(dateFormat.format(mediaPlayer.currentPosition))
         handler.postDelayed(timerRunnable, UPDATE_TIME_DEBOUNCE_DELAY)
     }
 

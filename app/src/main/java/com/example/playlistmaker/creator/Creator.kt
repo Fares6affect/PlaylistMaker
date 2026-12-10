@@ -1,26 +1,29 @@
 package com.example.playlistmaker.creator
 
 import android.content.Context
-import com.example.playlistmaker.data.SearchHistory
-import com.example.playlistmaker.data.network.HistoryRepositoryImpl
 import com.example.playlistmaker.data.network.RetrofitNetworkClient
-import com.example.playlistmaker.domain.api.HistoryInteractor
-import com.example.playlistmaker.domain.api.HistoryRepository
 import com.example.playlistmaker.domain.api.SettingInteractor
 import com.example.playlistmaker.domain.api.SettingRepository
 import com.example.playlistmaker.domain.api.TrackInteractor
 import com.example.playlistmaker.domain.api.TrackRepository
-import com.example.playlistmaker.domain.impl.HistoryInteractorImpl
-import com.example.playlistmaker.core.data.storage.PrefsStorageClient
+import com.example.playlistmaker.search.data.SearchHistory
 import com.example.playlistmaker.search.data.SearchHistoryRepositoryImpl
 import com.example.playlistmaker.search.data.TrackRepositoryImpl
+import com.example.playlistmaker.search.data.network.HistoryRepositoryImpl
+import com.example.playlistmaker.search.data.storage.PrefsStorageClient
+import com.example.playlistmaker.search.domain.api.HistoryInteractor
+import com.example.playlistmaker.search.domain.api.HistoryRepository
 import com.example.playlistmaker.search.domain.api.SearchHistoryInteractor
 import com.example.playlistmaker.search.domain.api.SearchHistoryRepository
+import com.example.playlistmaker.search.domain.impl.HistoryInteractorImpl
 import com.example.playlistmaker.search.domain.impl.SearchHistoryInteractorImpl
 import com.example.playlistmaker.search.domain.impl.TrackInteractorImpl
 import com.example.playlistmaker.search.domain.models.Track
 import com.example.playlistmaker.settings.data.impl.SettingRepositoryImpl
 import com.example.playlistmaker.settings.domain.impl.SettingInteractorImpl
+import com.example.playlistmaker.sharing.data.impl.SettingNavigation
+import com.example.playlistmaker.sharing.domain.api.SharingInteractor
+import com.example.playlistmaker.sharing.domain.impl.SharingInteractorImpl
 import com.google.gson.reflect.TypeToken
 
 object Creator {
@@ -67,5 +70,9 @@ object Creator {
 
     fun provideSearchHistoryRepository(context: Context, prefsName: String): SearchHistoryInteractor {
         return SearchHistoryInteractorImpl(getSearchHistoryRepository(context, prefsName))
+    }
+
+    fun provideSharingInteractor(context: Context): SharingInteractor {
+        return SharingInteractorImpl(SettingNavigation(context.applicationContext))
     }
 }
