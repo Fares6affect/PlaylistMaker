@@ -1,6 +1,5 @@
 package com.example.playlistmaker.search.data
 
-import com.example.playlistmaker.core.data.StorageClient
 import com.example.playlistmaker.search.domain.Resource
 import com.example.playlistmaker.search.domain.api.SearchHistoryRepository
 import com.example.playlistmaker.search.domain.models.Track

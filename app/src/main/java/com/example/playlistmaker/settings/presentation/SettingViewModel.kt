@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.playlistmaker.domain.api.SettingInteractor
+import com.example.playlistmaker.settings.domain.api.SettingInteractor
 import com.example.playlistmaker.sharing.domain.api.SharingInteractor
 
 class SettingViewModel(

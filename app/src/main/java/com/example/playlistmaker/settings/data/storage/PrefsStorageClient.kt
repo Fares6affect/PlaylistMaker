@@ -2,7 +2,7 @@ package com.example.playlistmaker.settings.data.storage
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.example.playlistmaker.core.data.StorageClient
+import com.example.playlistmaker.settings.data.StorageClient
 import com.google.gson.Gson
 import java.lang.reflect.Type
 

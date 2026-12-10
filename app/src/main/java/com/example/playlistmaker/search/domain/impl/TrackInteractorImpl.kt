@@ -1,7 +1,7 @@
 package com.example.playlistmaker.search.domain.impl
 
-import com.example.playlistmaker.domain.api.TrackInteractor
-import com.example.playlistmaker.domain.api.TrackRepository
+import com.example.playlistmaker.search.domain.api.TrackInteractor
+import com.example.playlistmaker.search.domain.api.TrackRepository
 import java.util.concurrent.Executors
 
 class TrackInteractorImpl(private val repository: TrackRepository): TrackInteractor {

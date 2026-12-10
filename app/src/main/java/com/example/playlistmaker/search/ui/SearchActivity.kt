@@ -26,7 +26,6 @@ import com.example.playlistmaker.R
 import com.example.playlistmaker.creator.Creator
 import com.example.playlistmaker.search.domain.models.Track
 import com.example.playlistmaker.search.presentation.SearchViewModel
-import com.example.playlistmaker.ui.search.TrackAdapter
 
 class SearchActivity : AppCompatActivity() {
 

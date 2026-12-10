@@ -1,7 +1,7 @@
 package com.example.playlistmaker.settings.data.impl
 
 import android.content.SharedPreferences
-import com.example.playlistmaker.domain.api.SettingRepository
+import com.example.playlistmaker.settings.domain.api.SettingRepository
 
 class SettingRepositoryImpl(
     private val sharedPrefs: SharedPreferences
