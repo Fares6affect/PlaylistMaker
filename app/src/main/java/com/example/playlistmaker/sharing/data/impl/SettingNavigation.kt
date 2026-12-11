@@ -13,6 +13,7 @@ class SettingNavigation(
         val intent = Intent(Intent.ACTION_SEND)
         intent.type = "text/plain"
         intent.putExtra(Intent.EXTRA_TEXT,context.getString(R.string.ref_educ))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
     }
 
@@ -22,12 +23,14 @@ class SettingNavigation(
         intent.putExtra(Intent.EXTRA_EMAIL, arrayOf(context.getString(R.string.email)))
         intent.putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.theme_message))
         intent.putExtra(Intent.EXTRA_TEXT, context.getString(R.string.main_message))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
     }
 
     fun doc(){
         val intent = Intent(Intent.ACTION_VIEW)
         intent.setData(Uri.parse(context.getString(R.string.ref_doc)))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
     }
 }

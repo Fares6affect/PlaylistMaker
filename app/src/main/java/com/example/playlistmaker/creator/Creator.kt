@@ -27,13 +27,6 @@ import com.example.playlistmaker.sharing.domain.impl.SharingInteractorImpl
 import com.google.gson.reflect.TypeToken
 
 object Creator {
-    private fun getTrackRepository(): TrackRepository {
-        return TrackRepositoryImpl(RetrofitNetworkClient())
-    }
-
-    fun provideTrackInteractor(): TrackInteractor {
-        return TrackInteractorImpl(getTrackRepository())
-    }
 
     private fun getSettingRepository(context: Context): SettingRepository {
         return SettingRepositoryImpl(
@@ -43,36 +36,5 @@ object Creator {
 
     fun provideSettingInteractor(context: Context): SettingInteractor {
         return SettingInteractorImpl(getSettingRepository(context))
-    }
-
-    private fun getHistoryRepository(context: Context): HistoryRepository {
-        return HistoryRepositoryImpl(
-            SearchHistory(
-                context.getSharedPreferences("playlist_maker_preferences", Context.MODE_PRIVATE)
-            )
-        )
-    }
-
-    fun provideHistoryInteractor(context: Context): HistoryInteractor {
-        return HistoryInteractorImpl(getHistoryRepository(context))
-    }
-
-    private fun getSearchHistoryRepository(context: Context, prefsName: String): SearchHistoryRepository{
-        return SearchHistoryRepositoryImpl(
-            PrefsStorageClient<ArrayList<Track>>(
-                prefsName,
-                context,
-                "HISTORY",
-                object : TypeToken<ArrayList<Track>>() {}.type
-            )
-        )
-    }
-
-    fun provideSearchHistoryRepository(context: Context, prefsName: String): SearchHistoryInteractor {
-        return SearchHistoryInteractorImpl(getSearchHistoryRepository(context, prefsName))
-    }
-
-    fun provideSharingInteractor(context: Context): SharingInteractor {
-        return SharingInteractorImpl(SettingNavigation(context))
     }
 }
