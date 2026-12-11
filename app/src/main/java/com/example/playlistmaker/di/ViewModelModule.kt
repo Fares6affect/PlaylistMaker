@@ -1,5 +1,6 @@
 package com.example.playlistmaker.di
 
+import com.example.playlistmaker.player.presentation.PlayerViewModel
 import com.example.playlistmaker.search.presentation.SearchViewModel
 import com.example.playlistmaker.settings.presentation.SettingViewModel
 import org.koin.androidx.viewmodel.dsl.viewModel
@@ -11,6 +12,12 @@ val viewModelModule = module{
     }
 
     viewModel{
-        SettingViewModel(get(),get())
+        SettingViewModel(get(), get())
     }
+
+    viewModel{
+        PlayerViewModel(get())
+    }
+
+
 }

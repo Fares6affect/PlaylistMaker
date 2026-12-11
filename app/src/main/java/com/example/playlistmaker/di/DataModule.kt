@@ -6,6 +6,7 @@ import com.example.playlistmaker.search.data.NetworkClient
 import com.example.playlistmaker.search.data.SearchHistory
 import com.example.playlistmaker.search.data.network.ITunesApi
 import com.example.playlistmaker.search.data.network.RetrofitNetworkClient
+import com.example.playlistmaker.sharing.data.impl.SettingNavigation
 import com.google.gson.Gson
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -44,5 +45,7 @@ val dataModule = module {
         )
     }
 
-
+    single<SettingNavigation>{
+        SettingNavigation(androidContext())
+    }
 }

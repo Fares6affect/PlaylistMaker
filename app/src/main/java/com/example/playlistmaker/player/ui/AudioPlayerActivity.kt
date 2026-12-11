@@ -16,12 +16,13 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.playlistmaker.R
 import com.example.playlistmaker.player.presentation.PlayerViewModel
 import com.example.playlistmaker.search.domain.models.Track
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class AudioPlayerActivity: AppCompatActivity() {
     var fLike = false
         private set
 
-    private lateinit var viewModel: PlayerViewModel
+    private val viewModel: PlayerViewModel by viewModel()
     private lateinit var playButton: ImageButton
     private lateinit var timerTextView: TextView
 
@@ -34,9 +35,6 @@ class AudioPlayerActivity: AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
-        viewModel = ViewModelProvider(this, PlayerViewModel.getFactory(intent.getParcelableExtra<Track>("track")!!))
-            .get(PlayerViewModel::class.java)
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         toolbar.setNavigationOnClickListener {

@@ -35,15 +35,11 @@ val interactorModule = module{
         Executors.newCachedThreadPool()
     }
 
-    factory<SettingInteractor>{
+    single<SettingInteractor>{
         SettingInteractorImpl(get())
     }
 
-    factory<SharingInteractor>{
+    single<SharingInteractor>{
         SharingInteractorImpl(get())
-    }
-
-    factory<SettingNavigation>{
-        SettingNavigation(androidContext())
     }
 }
