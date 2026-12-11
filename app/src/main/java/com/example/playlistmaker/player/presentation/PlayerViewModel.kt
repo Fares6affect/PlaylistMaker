@@ -16,6 +16,7 @@ import java.util.Locale
 
 class PlayerViewModel(
     private val track: Track,
+    private var mediaPlayer: MediaPlayer
 ): ViewModel() {
     private val dateFormat by lazy { SimpleDateFormat("mm:ss", Locale.getDefault()) }
     companion object {
@@ -34,7 +35,6 @@ class PlayerViewModel(
 
     private val screenStateLiveData = MutableLiveData(createPlayerScreenState())
     fun observeScreenState(): LiveData<PlayerScreenState> = screenStateLiveData
-    private var mediaPlayer = MediaPlayer()
     private var handler = Handler(Looper.getMainLooper())
 
     private val timerRunnable = Runnable {
