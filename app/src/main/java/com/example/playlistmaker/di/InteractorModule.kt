@@ -31,10 +31,6 @@ val interactorModule = module{
         HistoryInteractorImpl(get())
     }
 
-    single<ExecutorService>{
-        Executors.newCachedThreadPool()
-    }
-
     single<SettingInteractor>{
         SettingInteractorImpl(get())
     }
