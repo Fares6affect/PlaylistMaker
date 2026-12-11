@@ -38,8 +38,5 @@ class MainActivity : AppCompatActivity() {
         setting.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-
-
-
     }
 }
