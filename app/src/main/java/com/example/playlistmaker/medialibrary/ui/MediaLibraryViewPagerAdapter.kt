@@ -15,8 +15,8 @@ class MediaLibraryViewPagerAdapter(
 
     override fun createFragment(position: Int): Fragment {
         return when(position){
-            0 -> FavoriteTracksFragment()
-            else -> PlaylistFragment()
+            0 -> FavoriteTracksFragment.newInstance()
+            else -> PlaylistFragment.newInstance()
         }
     }
 }

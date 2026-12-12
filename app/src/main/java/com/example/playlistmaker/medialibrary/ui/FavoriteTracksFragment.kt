@@ -8,11 +8,12 @@ import androidx.fragment.app.Fragment
 import com.example.playlistmaker.medialibrary.presentation.FavoriteTracksViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
+import com.example.playlistmaker.databinding.FragmentFavoritetracksBinding
 
 class FavoriteTracksFragment: Fragment() {
 
     companion object{
-        fun newInstance(){
+        fun newInstance() = FavoriteTracksFragment().apply {
 
         }
     }
@@ -21,15 +22,18 @@ class FavoriteTracksFragment: Fragment() {
         parametersOf()
     }
 
-    private lateinit var binding: Fragment
+    private lateinit var binding: FragmentFavoritetracksBinding
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        binding = FragmentFavoritetracksBinding.inflate(inflater,container,false)
+        binding = FragmentFavoritetracksBinding.inflate(
+            inflater,
+            container,
+            false
+        )
         return binding.root
-
     }
 }
