@@ -1,5 +1,7 @@
 package com.example.playlistmaker.di
 
+import com.example.playlistmaker.medialibrary.presentation.FavoriteTracksViewModel
+import com.example.playlistmaker.medialibrary.presentation.PlaylistsViewModel
 import com.example.playlistmaker.player.presentation.PlayerViewModel
 import com.example.playlistmaker.search.domain.models.Track
 import com.example.playlistmaker.search.presentation.SearchViewModel
@@ -21,5 +23,11 @@ val viewModelModule = module{
         PlayerViewModel(track, get())
     }
 
+    viewModel{
+        FavoriteTracksViewModel()
+    }
 
+    viewModel{
+        PlaylistsViewModel()
+    }
 }
