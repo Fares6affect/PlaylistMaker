@@ -20,14 +20,6 @@ class SearchViewModel(
     companion object{
         private const val SEARCH_DEBOUNCE_DELAY = 2000L
 
-        fun getFactory(
-            trackInteractor: TrackInteractor,
-            historyInteractor: HistoryInteractor
-        ): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                SearchViewModel(trackInteractor,historyInteractor)
-            }
-        }
     }
 
     private val screenState = MutableLiveData(

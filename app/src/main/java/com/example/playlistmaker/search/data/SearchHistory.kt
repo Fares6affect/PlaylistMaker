@@ -4,16 +4,19 @@ import android.content.SharedPreferences
 import com.example.playlistmaker.search.domain.models.Track
 import com.google.gson.Gson
 
-class SearchHistory(val sharedPrefHistory: SharedPreferences) {
+class SearchHistory(
+    private val sharedPrefHistory: SharedPreferences,
+    private val gson: Gson
+) {
     private val HISTORY_SEARCH = "history_search"
     fun write(tracks: Array<Track>) {
         sharedPrefHistory.edit()
-            .putString(HISTORY_SEARCH, Gson().toJson(tracks))
+            .putString(HISTORY_SEARCH, gson.toJson(tracks))
             .apply()
     }
     fun read(): Array<Track> {
         val json = sharedPrefHistory.getString(HISTORY_SEARCH, null) ?: return emptyArray()
-        return Gson().fromJson(json, Array<Track>::class.java)
+        return gson.fromJson(json, Array<Track>::class.java)
     }
     fun clear(){
         sharedPrefHistory.edit().remove(HISTORY_SEARCH).apply()
