@@ -5,7 +5,7 @@
     android:id="@+id/fragment_container_view"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".medialibrary.ui.MediaActivity"
+    tools:context=".medialibrary.ui.MediaFragment"
     android:orientation="vertical"
     android:background="@color/white_yp_black"
     >
@@ -16,7 +16,6 @@
         android:layout_height="56dp"
         app:title="@string/media"
         app:titleTextAppearance="@style/Toolbar"
-        app:navigationIcon="@drawable/ic_arrow_back_24"
         app:navigationIconTint="@color/theme_text_activity"
         />
 

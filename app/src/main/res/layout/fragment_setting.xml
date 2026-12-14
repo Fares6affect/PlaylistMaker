@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     style="@style/SetSerBack"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    tools:context=".settings.ui.SettingsFragment"
+    >
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
@@ -11,7 +15,6 @@
         android:layout_height="56dp"
         app:title="@string/setting"
         app:titleTextAppearance="@style/Toolbar"
-        app:navigationIcon="@drawable/ic_arrow_back_24"
         app:navigationIconTint="@color/theme_text_activity"
         />
 

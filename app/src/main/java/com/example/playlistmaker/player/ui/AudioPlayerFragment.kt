@@ -1,86 +1,96 @@
 package com.example.playlistmaker.player.ui
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.Group
+import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.imageview.ShapeableImageView
 import com.example.playlistmaker.R
+import com.example.playlistmaker.databinding.FragmentAudioplayerBinding
 import com.example.playlistmaker.player.presentation.PlayerViewModel
 import com.example.playlistmaker.search.domain.models.Track
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
 
-class AudioPlayerActivity: AppCompatActivity() {
+class AudioPlayerFragment: Fragment() {
+
+    companion object{
+        const val ARGS_TRACK = "track"
+
+        fun createArgs(track: Track): Bundle = bundleOf(ARGS_TRACK to track)
+    }
+
     var fLike = false
         private set
 
     private val track: Track by lazy {
-        intent.getParcelableExtra("track")!!
+        requireArguments().getParcelable<Track>(ARGS_TRACK)!!
     }
+
     private val viewModel: PlayerViewModel by viewModel<PlayerViewModel>{
         parametersOf(track)
     }
+    private lateinit var binding: FragmentAudioplayerBinding
 
     private lateinit var playButton: ImageButton
     private lateinit var timerTextView: TextView
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_audioplayer)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        binding = FragmentAudioplayerBinding.inflate(inflater,container,false)
+        return binding.root
+    }
 
-        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
-        toolbar.setNavigationOnClickListener {
-            viewModel.onPause()
-            finish()
-        }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        viewModel.observeScreenState().observe(this){
+        viewModel.observeScreenState().observe(viewLifecycleOwner){
             Glide.with(this).load(it.artworkUrl100)
-            .placeholder(R.drawable.album_placeholder)
-            .into(findViewById<ShapeableImageView>(R.id.artwork))
+                .placeholder(R.drawable.album_placeholder)
+                .into(binding.artwork)
 
-            findViewById<TextView>(R.id.trackName).setText(it.trackName)
-            findViewById<TextView>(R.id.artistName).setText(it.artistName)
-            timerTextView = findViewById<TextView>(R.id.time)
+            binding.trackName.setText(it.trackName)
+            binding.artistName.setText(it.artistName)
+            timerTextView = binding.time
             timerTextView.setText("00:00")
-            findViewById<TextView>(R.id.durationValue).setText(it.trackTimeMillis)
+            binding.durationValue.setText(it.trackTimeMillis)
             val alb = it.collectionName
             if(alb.isNullOrEmpty())
-                findViewById<Group>(R.id.albumGroup).visibility = View.GONE
+                binding.albumGroup.visibility = View.GONE
             else
-                findViewById<TextView>(R.id.albumValue).setText(alb)
+                binding.albumValue.setText(alb)
 
             val year = it.releaseDate?.substring(0,4)
             if(year.isNullOrEmpty())
-                findViewById<Group>(R.id.yearGroup).visibility = View.GONE
+                binding.yearGroup.visibility = View.GONE
             else
-                findViewById<TextView>(R.id.yearValue).setText(year)
-            findViewById<TextView>(R.id.genreValue).setText(it.primaryGenreName)
-            findViewById<TextView>(R.id.countryValue).setText(it.country)
+                binding.yearValue.setText(year)
+            binding.genreValue.setText(it.primaryGenreName)
+            binding.countryValue.setText(it.country)
         }
 
-        playButton = findViewById<ImageButton>(R.id.pauseResumeButton)
+        playButton = binding.pauseResumeButton
         playButton.isEnabled=false
 
         playButton.setOnClickListener {
             viewModel.onPlayButtonClicked()
         }
 
-        val likeButton = findViewById<ImageButton>(R.id.likeButton)
+        val likeButton = binding.likeButton
         likeButton.setOnClickListener {
             if(fLike)
                 likeButton.setImageResource(R.drawable.ic_nonlike_button_51)
@@ -89,13 +99,17 @@ class AudioPlayerActivity: AppCompatActivity() {
             fLike=!fLike
         }
 
-        viewModel.observeProgressTime().observe(this){
+        viewModel.observeProgressTime().observe(viewLifecycleOwner){
             timerTextView.text = it
         }
 
-        viewModel.observePlayerState().observe(this){
+        viewModel.observePlayerState().observe(viewLifecycleOwner){
             enableButton(it != PlayerViewModel.STATE_DEFAULT)
             changeButtonIcon(it == PlayerViewModel.STATE_PLAYING)
+        }
+
+        binding.toolbar.setOnClickListener {
+            findNavController().navigateUp()
         }
     }
 

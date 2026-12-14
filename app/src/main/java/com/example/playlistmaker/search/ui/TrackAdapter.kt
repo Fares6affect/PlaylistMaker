@@ -1,11 +1,9 @@
 package com.example.playlistmaker.search.ui
 
-import android.content.Intent
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.playlistmaker.R
-import com.example.playlistmaker.player.ui.AudioPlayerActivity
 import com.example.playlistmaker.search.domain.models.Track
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -27,12 +25,7 @@ class TrackAdapter(
         holder.bind(tracks[position])
         holder.itemView.setOnClickListener {
             if(clickDebounce()) {
-                val track = tracks[position]
-                clickTrack(track)
-                val context = holder.itemView.context
-                val intent = Intent(context, AudioPlayerActivity::class.java)
-                intent.putExtra("track", track)
-                context.startActivity(intent)
+                clickTrack(tracks[position])
             }
         }
     }

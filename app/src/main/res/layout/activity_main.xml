@@ -1,36 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
-    style="@style/MainMain"
-    android:orientation="vertical">
+    android:layout_height="match_parent"
+    android:layout_width="match_parent"
+    android:orientation="vertical"
+    tools:context=".main.ui.MainActivity"
+    >
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        app:title="@string/app_name"
-        app:titleTextAppearance="@style/Toolbar"
-        app:titleTextColor="@color/white"
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/container_view"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+
+        android:name="androidx.navigation.fragment.NavHostFragment"
+        app:defaultNavHost="true"
+        app:navGraph = "@navigation/nav_graph"
+
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/bottomNavigationView"
         />
 
-    <Button
-        android:id="@+id/search"
-        style="@style/MainActivityButton"
-        android:layout_marginTop="16dp"
-        android:text="@string/search"
-        app:icon="@drawable/vector" />
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigationView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
 
-    <Button
-        android:id="@+id/media"
-        style="@style/MainActivityButton"
-        android:text="@string/media"
-        app:icon="@drawable/media" />
+        android:background="@color/white_yp_black"
 
-    <Button
-        android:id="@+id/setting"
-        style="@style/MainActivityButton"
-        android:layout_marginBottom="28dp"
-        android:text="@string/setting"
-        app:icon="@drawable/group" />
+        app:itemIconTint="@color/bottom_nav_view"
+        app:itemTextColor="@color/bottom_nav_view"
 
-</LinearLayout>
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:menu="@menu/bottom_nav_menu" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
