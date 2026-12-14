@@ -1,4 +1,4 @@
-package com.example.playlistmaker.player.domain
+package com.example.playlistmaker.player.presentation
 
 data class PlayerScreenState (
     val trackName:String?,

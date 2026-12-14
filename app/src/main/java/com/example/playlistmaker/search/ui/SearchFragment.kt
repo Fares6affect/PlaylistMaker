@@ -8,27 +8,27 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import android.widget.ImageView
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.appbar.MaterialToolbar
 import android.os.Handler
 import android.os.Looper
-import android.widget.Button
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.example.playlistmaker.R
+import com.example.playlistmaker.databinding.FragmentSearchBinding
+import com.example.playlistmaker.player.ui.AudioPlayerFragment
 import com.example.playlistmaker.search.domain.models.Track
 import com.example.playlistmaker.search.presentation.SearchViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class SearchActivity : AppCompatActivity() {
+class SearchFragment : Fragment() {
 
     private val viewModel: SearchViewModel by viewModel()
+    private lateinit var binding: FragmentSearchBinding
 
     private lateinit var recycler: RecyclerView
 
@@ -58,39 +58,40 @@ class SearchActivity : AppCompatActivity() {
         return current
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_search)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        binding = FragmentSearchBinding.inflate(inflater,container,false)
+        return binding.root
+    }
 
-        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
-        toolbar.setNavigationOnClickListener {
-            finish()
-        }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        placeholderError = findViewById<LinearLayout>(R.id.placeholderError)
-        placeholderEmpty = findViewById<LinearLayout>(R.id.placeholderEmpty)
+        placeholderError = binding.placeholderError
+        placeholderEmpty = binding.placeholderEmpty
 
-        editTextLine = findViewById<EditText>(R.id.EditTextLine)
-        val clearButton = findViewById<ImageView>(R.id.clearButton)
+        editTextLine = binding.editTextLine
+        val clearButton = binding.clearButton
         editTextLine.setText(editTextInfo)
 
-        historyBlock = findViewById<LinearLayout>(R.id.historyBlock)
+        historyBlock = binding.historyBlock
 
         trackAdapter = TrackAdapter(
             emptyList(),
             ::clickDebounce,
             {track ->
-            viewModel.onTrackClicked(track)
+                viewModel.onTrackClicked(track)
+                findNavController().navigate(
+                    R.id.audioPlayerFragment,
+                    AudioPlayerFragment.createArgs(track)
+                )
             }
         )
-        val historyList = findViewById<RecyclerView>(R.id.historyList)
-        historyList.layoutManager = LinearLayoutManager(this)
+        val historyList = binding.historyList
+        historyList.layoutManager = LinearLayoutManager(requireContext())
         historyList.adapter = trackAdapter
 
         searchAdapter = TrackAdapter(
@@ -98,10 +99,14 @@ class SearchActivity : AppCompatActivity() {
             ::clickDebounce,
             {track ->
                 viewModel.onTrackClicked(track)
+                findNavController().navigate(
+                    R.id.audioPlayerFragment,
+                    AudioPlayerFragment.createArgs(track)
+                )
             }
         )
-        recycler = findViewById<RecyclerView>(R.id.tracksList)
-        recycler.layoutManager = LinearLayoutManager(this)
+        recycler = binding.tracksList
+        recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter=searchAdapter
 
 
@@ -122,11 +127,11 @@ class SearchActivity : AppCompatActivity() {
 
         clearButton.setOnClickListener {
             editTextLine.setText("")
-            val inputMethodManager = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            val inputMethodManager = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
             inputMethodManager?.hideSoftInputFromWindow(editTextLine.windowToken, 0)
         }
 
-        val refreshButton = findViewById<Button>(R.id.refreshButton)
+        val refreshButton = binding.refreshButton
         refreshButton.setOnClickListener {
             viewModel.onSearchRequested(editTextLine.text.toString().trim())
         }
@@ -142,7 +147,7 @@ class SearchActivity : AppCompatActivity() {
                 false
         }
 
-        val searchClearButton = findViewById<Button>(R.id.searchClearButton)
+        val searchClearButton = binding.searchClearButton
         searchClearButton.setOnClickListener {
             viewModel.onClearHistoryClicked()
         }
@@ -150,9 +155,9 @@ class SearchActivity : AppCompatActivity() {
             updateHistoryBlockVis()
         }
 
-        progressBar = findViewById<ProgressBar>(R.id.progressBar)
+        progressBar = binding.progressBar
 
-        viewModel.observeScreenState().observe(this){
+        viewModel.observeScreenState().observe(viewLifecycleOwner){
             currentHistory = it.history
             trackAdapter.setTracks(it.history)
             searchAdapter.setTracks(it.tracks)
@@ -163,8 +168,8 @@ class SearchActivity : AppCompatActivity() {
             placeholderError.visibility = if(it.isError) View.VISIBLE else View.GONE
             updateHistoryBlockVis()
         }
-
     }
+
     private fun clearButtonVisibility(s: CharSequence?): Int {
         return if (s.isNullOrEmpty()) {
             View.GONE
@@ -184,15 +189,5 @@ class SearchActivity : AppCompatActivity() {
             } else {
                 View.GONE
             }
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(EDIT_TEXT_INFO,editTextInfo)
-    }
-
-    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
-        super.onRestoreInstanceState(savedInstanceState)
-        editTextInfo = savedInstanceState.getString(EDIT_TEXT_INFO)
     }
 }

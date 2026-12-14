@@ -1,20 +1,20 @@
 package com.example.playlistmaker.sharing.domain.impl
 
-import com.example.playlistmaker.sharing.data.impl.SettingNavigation
+import com.example.playlistmaker.sharing.domain.api.ExternalNavigator
 import com.example.playlistmaker.sharing.domain.api.SharingInteractor
 
 class SharingInteractorImpl(
-    private val settingNavigation: SettingNavigation
+    private val externalNavigator: ExternalNavigator
 ): SharingInteractor {
     override fun share() {
-        settingNavigation.share()
+        externalNavigator.share()
     }
 
     override fun support() {
-        settingNavigation.support()
+        externalNavigator.support()
     }
 
     override fun doc() {
-        settingNavigation.doc()
+        externalNavigator.doc()
     }
 }

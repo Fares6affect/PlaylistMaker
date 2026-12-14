@@ -1,4 +1,6 @@
-package com.example.playlistmaker.search.domain.models
+package com.example.playlistmaker.search.presentation
+
+import com.example.playlistmaker.search.domain.models.Track
 
 data class SearchScreenState(
     val tracks: List<Track> = emptyList(),

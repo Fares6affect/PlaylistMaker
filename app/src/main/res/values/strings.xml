@@ -3,6 +3,8 @@
     <string name="search">Поиск</string>
     <string name="media">Медиатека</string>
     <string name="setting">Настройки</string>
+    <string name="favorite_tracks">Избранные треки</string>
+    <string name="playlists">Плейлисты</string>
     <string name="dark_theme">Темная тема</string>
     <string name="share">Поделиться приложением</string>
     <string name="support">Написать в поддержку</string>
@@ -13,11 +15,14 @@
     <string name="ref_doc">https://yandex.ru/legal/practicum_offer/ru/</string>
     <string name="ref_educ">Ссылка на курс: https://practicum.yandex.ru/android-developer/?ysclid=mtqhg0vhn072406614</string>
     <string name="search_nothing">Ничего не нашлось</string>
+    <string name="media_library_empty_favorite_tracks">Ваша медиатека пуста</string>
+    <string name="media_library_empty_playlists">Вы не создали ни одного плейлиста</string>
     <string name="search_error_title">Проблемы со связью.</string>
     <string name="search_error_message">Загрузка не удалась. Проверьте подключение к интернету</string>
     <string name="search_history_message">Вы искали</string>
     <string name="search_clear_history_message">Очистить историю</string>
     <string name="refresh">Обновить</string>
+    <string name="new_playlist">Новый плейлист</string>
     <string name="duration">Длительность</string>
     <string name="album">Альбом</string>
     <string name="year">Год</string>
